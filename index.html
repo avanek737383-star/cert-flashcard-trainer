@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cert Flashcard Trainer</title>
+<link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b1220;color:#e5eefc}
+header{padding:64px 132px 10px 16px} /* clears launcher Awake/✕ overlay when embedded */
+h1{font-size:1.35rem;margin:0}.sub{color:#93a7c4;font-size:.85rem;margin-top:2px}
+main{padding:8px 16px 90px;max-width:760px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{background:#13203a;border:1px solid #22365c;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.3rem}.stat span{font-size:.7rem;color:#93a7c4;text-transform:uppercase;letter-spacing:.05em}
+button{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:.95rem;cursor:pointer}
+button.ghost{background:#13203a;border:1px solid #2b4470;color:#cfe0f7}
+button.danger{background:#7f1d1d}button:active{transform:scale(.98)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+select,input,textarea{width:100%;background:#0f1a30;color:#e5eefc;border:1px solid #2b4470;border-radius:10px;padding:11px;font-size:1rem;margin:4px 0}
+label{font-size:.8rem;color:#93a7c4}
+.card{background:#13203a;border:1px solid #2b4470;border-radius:16px;padding:14px;margin:10px 0}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;padding:24px;background:linear-gradient(160deg,#16305a,#101f3c);border:1px solid #2f4f86;border-radius:18px}
+.flash .tag{font-size:.72rem;color:#7dd3fc;text-transform:uppercase;letter-spacing:.08em}
+.flash .q{font-size:1.35rem;font-weight:600;margin:12px 0;line-height:1.35}
+.flash .a{font-size:1.1rem;line-height:1.5;color:#dbeafe}
+.hint{color:#93a7c4;font-size:.8rem}
+.grades{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.grades button{padding:15px 6px;font-weight:700}
+#gAgain{background:#b91c1c}#gGood{background:#15803d}#gEasy{background:#0369a1}
+.deck{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{font-size:.82rem;color:#93a7c4}
+.listitem{border-top:1px solid #22365c;padding:10px 0}
+a{color:#7dd3fc}
+#msg{min-height:1.2em;color:#fbbf24;font-size:.9rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1830;border-top:1px solid #22365c;display:flex}
+nav button{flex:1;background:none;color:#93a7c4;border-radius:0;padding:14px 4px;font-size:.85rem}
+nav button.on{color:#fff;font-weight:700}
+section{display:none}section.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;border-bottom:1px solid #22365c;text-align:left}
+</style></head><body>
+<header><h1>🃏 Cert Flashcard Trainer</h1><div class="sub" id="ver">Network+ &amp; beyond — a few cards a day beats a cram session.</div></header>
+<main>
+<div class="stats">
+ <div class="stat"><b id="sDue">–</b><span>Due today</span></div>
+ <div class="stat"><b id="sStreak">–</b><span>Day streak</span></div>
+ <div class="stat"><b id="sAcc">–</b><span>Accuracy</span></div>
+ <div class="stat"><b id="sToday">–</b><span>Reviewed today</span></div>
+</div>
+<div id="msg" role="status"></div>
+
+<section id="tab-study" class="on">
+ <label>Deck</label><select id="studyDeck"></select>
+ <div class="row">
+  <button id="btnDue">▶ Study due cards</button>
+  <button class="ghost" id="btnWeak">🎯 Weak-topic review</button>
+  <button class="ghost" id="btnAll">Study all (cram)</button>
+ </div>
+ <div id="session"></div>
+ <div class="card"><b>Weak topics</b><div id="weak"></div></div>
+</section>
+
+<section id="tab-decks">
+ <div id="deckList"></div>
+ <div class="card"><b>New deck</b>
+  <input id="newDeckName" placeholder="Deck name, e.g. Security+ SY0-701">
+  <input id="newDeckDesc" placeholder="Description (optional)">
+  <button id="btnNewDeck">Create deck</button>
+ </div>
+ <div class="card"><b>Import cards</b>
+  <label>Into deck (or leave “new deck”)</label><select id="importDeck"></select>
+  <input id="importName" placeholder="New deck name (if importing as new)">
+  <label>Format</label><select id="importFmt"><option value="json">JSON</option><option value="csv">CSV</option></select>
+  <input type="file" id="importFile" accept=".json,.csv,.txt">
+  <textarea id="importText" rows="5" placeholder='JSON: [{"front":"…","back":"…","tags":"ports"}]  ·  CSV: front,back,tags'></textarea>
+  <button id="btnImport">Import</button>
+ </div>
+</section>
+
+<section id="tab-cards">
+ <label>Deck</label><select id="cardDeck"></select>
+ <div class="card"><b id="cardFormTitle">Add a card</b>
+  <textarea id="cfFront" rows="2" placeholder="Front (question)"></textarea>
+  <textarea id="cfBack" rows="3" placeholder="Back (answer)"></textarea>
+  <input id="cfTags" placeholder="Tags, comma-separated (e.g. ports, osi)">
+  <div class="row"><button id="btnSaveCard">Save card</button>
+  <button class="ghost" id="btnCancelEdit" style="display:none">Cancel edit</button></div>
+ </div>
+ <div class="row">
+  <a id="expJson" href="#"><button class="ghost" type="button">⬇ Export JSON</button></a>
+  <a id="expCsv" href="#"><button class="ghost" type="button">⬇ Export CSV</button></a>
+ </div>
+ <div id="cardList"></div>
+</section>
+</main>
+<nav>
+ <button data-tab="study" class="on">🃏 Study</button>
+ <button data-tab="decks">📚 Decks</button>
+ <button data-tab="cards">✏️ Cards</button>
+</nav>
+<script>
+let S={decks:[],cards:[],stats:{}}, queue=[], qi=0, flipped=false, editing=null;
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function msg(t){$('msg').textContent=t||''}
+async function api(path,opts){const r=await fetch(path,opts);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+async function load(){S=await api('/api/state');render()}
+function apply(d){S={...S,...d};render()}
+function deckOptions(sel,allLabel){const cur=sel.value;sel.innerHTML=(allLabel?`<option value="">${allLabel}</option>`:'')+S.decks.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+function render(){
+ $('ver').textContent=`v${S.version||''} · Network+ & beyond — a few cards a day beats a cram session.`;
+ const st=S.stats||{};
+ $('sDue').textContent=st.due_today??'–';$('sStreak').textContent=st.streak_days??'–';
+ $('sAcc').textContent=st.accuracy==null?'–':st.accuracy+'%';$('sToday').textContent=st.reviewed_today??'–';
+ deckOptions($('studyDeck'),'All decks');deckOptions($('cardDeck'));deckOptions($('importDeck'),'➕ New deck…');
+ $('weak').innerHTML=(st.weak_topics||[]).length?`<table><tr><th>Topic</th><th>Cards</th><th>Accuracy</th><th>Lapses</th></tr>${st.weak_topics.map(t=>`<tr><td>${esc(t.tag)}</td><td>${t.cards}</td><td>${t.accuracy==null?'not reviewed yet':t.accuracy+'%'}</td><td>${t.lapses}</td></tr>`).join('')}</table>`:'<p class="small">Review some cards and your weakest topics show up here.</p>';
+ $('deckList').innerHTML=S.decks.map(d=>{const cs=S.cards.filter(c=>c.deck_id===d.id),due=cs.filter(c=>c.due<=today()).length;
+  return `<div class="card deck"><div><b>${esc(d.name)}</b><div class="small">${esc(d.desc||'')} · ${cs.length} cards · ${due} due</div></div>
+  <div class="row" style="margin:0"><button class="ghost" onclick="renameDeck('${d.id}')">Rename</button>
+  <button class="danger" onclick="deleteDeck('${d.id}')">Delete</button></div></div>`}).join('')||'<p class="small">No decks yet — create one below.</p>';
+ renderCards();
+}
+function renderCards(){
+ const did=$('cardDeck').value;
+ $('expJson').href=`/api/export?deck_id=${encodeURIComponent(did)}&format=json`;
+ $('expCsv').href=`/api/export?deck_id=${encodeURIComponent(did)}&format=csv`;
+ const cs=S.cards.filter(c=>c.deck_id===did);
+ $('cardList').innerHTML=cs.map(c=>`<div class="listitem"><b>${esc(c.front)}</b>
+  <div class="small">${esc(c.back)}</div>
+  <div class="small">🏷 ${esc(c.tags||'—')} · due ${c.due} · interval ${c.interval}d · reps ${c.reps} · lapses ${c.lapses}</div>
+  <div class="row"><button class="ghost" onclick="editCard('${c.id}')">Edit</button>
+  <button class="danger" onclick="deleteCard('${c.id}')">Delete</button></div></div>`).join('')||'<p class="small">No cards in this deck yet.</p>';
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startSession(mode){
+ const did=$('studyDeck').value;
+ let pool=S.cards.filter(c=>!did||c.deck_id===did);
+ if(mode==='due')pool=pool.filter(c=>c.due<=today());
+ if(mode==='weak')pool=[...pool].sort((a,b)=>((b.lapses-a.lapses)||((a.correct/Math.max(1,a.reviews))-(b.correct/Math.max(1,b.reviews))))).slice(0,20);
+ queue=shuffle(pool);qi=0;flipped=false;
+ if(!queue.length){$('session').innerHTML='<div class="card">🎉 Nothing due here. Come back tomorrow, or cram with “Study all”.</div>';return}
+ showCard();
+}
+function showCard(){
+ if(qi>=queue.length){$('session').innerHTML='<div class="card"><b>Session done 🎉</b><p class="small">Grades saved — intervals updated by spaced repetition.</p></div>';load();return}
+ const c=queue[qi];flipped=false;
+ $('session').innerHTML=`<p class="small">Card ${qi+1} of ${queue.length}</p>
+  <div class="flash" id="flash" role="button" aria-label="Flashcard, tap to flip">
+   <div class="tag">${esc(c.tags||'flashcard')}</div><div class="q">${esc(c.front)}</div>
+   <div class="hint">Tap to flip · say the answer out loud first</div></div>
+  <div class="grades" id="grades" style="display:none">
+   <button id="gAgain">↩ Again</button><button id="gGood">✓ Good</button><button id="gEasy">★ Easy</button></div>`;
+ $('flash').onclick=()=>{if(flipped)return;flipped=true;
+  $('flash').innerHTML=`<div class="tag">${esc(c.tags||'flashcard')}</div><div class="q">${esc(c.front)}</div><div class="a">${esc(c.back)}</div>`;
+  $('grades').style.display='grid';
+  $('gAgain').onclick=()=>grade(c,'again');$('gGood').onclick=()=>grade(c,'good');$('gEasy').onclick=()=>grade(c,'easy');};
+}
+async function grade(c,g){
+ try{const d=await api('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({card_id:c.id,grade:g})});
+  S={...S,...d};
+  if(g==='again'){queue.push(c)} // re-queue at end of session
+  qi++;showCard();
+  const st=S.stats;$('sDue').textContent=st.due_today;$('sStreak').textContent=st.streak_days;
+  $('sAcc').textContent=st.accuracy==null?'–':st.accuracy+'%';$('sToday').textContent=st.reviewed_today;
+ }catch(e){msg('⚠ '+e.message)}
+}
+window.renameDeck=async id=>{const d=S.decks.find(x=>x.id===id);const name=prompt('Deck name',d.name);if(!name)return;
+ try{apply(await api('/api/decks/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})}))}catch(e){msg('⚠ '+e.message)}};
+window.deleteDeck=async id=>{const d=S.decks.find(x=>x.id===id);if(!confirm(`Delete deck “${d.name}” and all its cards?`))return;
+ try{apply(await api('/api/decks/'+id,{method:'DELETE'}));msg('Deck deleted.')}catch(e){msg('⚠ '+e.message)}};
+window.editCard=id=>{const c=S.cards.find(x=>x.id===id);editing=id;
+ $('cfFront').value=c.front;$('cfBack').value=c.back;$('cfTags').value=c.tags;
+ $('cardFormTitle').textContent='Edit card';$('btnCancelEdit').style.display='';window.scrollTo(0,0)};
+window.deleteCard=async id=>{if(!confirm('Delete this card?'))return;
+ try{apply(await api('/api/cards/'+id,{method:'DELETE'}))}catch(e){msg('⚠ '+e.message)}};
+$('btnDue').onclick=()=>startSession('due');
+$('btnWeak').onclick=()=>startSession('weak');
+$('btnAll').onclick=()=>startSession('all');
+$('cardDeck').onchange=renderCards;
+$('btnNewDeck').onclick=async()=>{try{apply(await api('/api/decks',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({name:$('newDeckName').value,desc:$('newDeckDesc').value})}));$('newDeckName').value=$('newDeckDesc').value='';msg('Deck created ✓')}catch(e){msg('⚠ '+e.message)}};
+$('btnSaveCard').onclick=async()=>{const body={deck_id:$('cardDeck').value,front:$('cfFront').value,back:$('cfBack').value,tags:$('cfTags').value};
+ try{apply(editing?await api('/api/cards/'+editing,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  :await api('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
+  editing=null;$('cfFront').value=$('cfBack').value=$('cfTags').value='';$('cardFormTitle').textContent='Add a card';$('btnCancelEdit').style.display='none';msg('Card saved ✓')}catch(e){msg('⚠ '+e.message)}};
+$('btnCancelEdit').onclick=()=>{editing=null;$('cfFront').value=$('cfBack').value=$('cfTags').value='';$('cardFormTitle').textContent='Add a card';$('btnCancelEdit').style.display='none'};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('importText').value=await f.text();
+ $('importFmt').value=f.name.endsWith('.csv')?'csv':'json';if(!$('importName').value)$('importName').value=f.name.replace(/\.(json|csv|txt)$/i,'')};
+$('btnImport').onclick=async()=>{try{const before=S.cards.length;
+ apply(await api('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({deck_id:$('importDeck').value||null,deck_name:$('importName').value,format:$('importFmt').value,content:$('importText').value})}));
+ msg(`Imported ${S.cards.length-before} cards ✓`);$('importText').value=''}catch(e){msg('⚠ '+e.message)}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab));});
+load().catch(e=>msg('⚠ Could not load: '+e.message));
+</script></body></html>
