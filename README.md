@@ -6,7 +6,7 @@ stdlib-only Python, data persisted on the NUC in `data.json`.
 
 - **Live (tailnet only):** https://nucwol3-ssd.taile72a68.ts.net:8486/
   (Tailscale Serve HTTPS 8486 → `127.0.0.1:8126`)
-- **Version:** see `VERSION` (1.0.0)
+- **Version:** see `VERSION` (1.0.1)
 
 ## Features
 - Decks: create / rename / delete; cards: add / edit / delete

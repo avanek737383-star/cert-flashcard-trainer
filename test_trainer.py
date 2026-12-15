@@ -69,6 +69,13 @@ class TrainerTests(unittest.TestCase):
         for banned in ("wakelock", "requestfullscreen", "open full"):
             self.assertNotIn(banned, html)
 
+    def test_study_all_centered_and_header_clears_overlay(self):
+        html = open(os.path.join(server.BASE_DIR, "index.html")).read()
+        self.assertIn('class="study-actions"', html)
+        self.assertIn(".study-actions{display:grid;grid-template-columns:1fr 1fr", html)
+        self.assertIn(".study-actions #btnAll{grid-column:1/-1;justify-self:center}", html)
+        self.assertIn("calc(env(safe-area-inset-top,0px) + 76px)", html)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
