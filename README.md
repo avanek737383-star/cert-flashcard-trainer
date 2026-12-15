@@ -6,7 +6,7 @@ stdlib-only Python, data persisted on the NUC in `data.json`.
 
 - **Live (tailnet only):** https://nucwol3-ssd.taile72a68.ts.net:8486/
   (Tailscale Serve HTTPS 8486 → `127.0.0.1:8126`)
-- **Version:** see `VERSION` (1.0.1)
+- **Version:** see `VERSION` (1.0.2)
 
 ## Features
 - Decks: create / rename / delete; cards: add / edit / delete
@@ -42,3 +42,4 @@ tailscale serve --bg --https=8486 http://127.0.0.1:8126
 ```sh
 python3 -m unittest test_trainer -v
 ```
+- v1.0.2 (Dec 15, 2026): page is its own momentum scroll container (`overflow-y:auto` + `-webkit-overflow-scrolling:touch` + `overscroll-behavior:contain`), so it scrolls inside the Service Launcher's fixed viewer frame on iOS (same fix as Subscription Tracker v1.0.1).

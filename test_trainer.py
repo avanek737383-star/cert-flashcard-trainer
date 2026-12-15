@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from datetime import date, timedelta
 
 os.environ["DATA_FILE"] = os.path.join(tempfile.mkdtemp(), "data.json")
@@ -76,6 +77,13 @@ class TrainerTests(unittest.TestCase):
         self.assertIn(".study-actions #btnAll{grid-column:1/-1;justify-self:center}", html)
         self.assertIn("calc(env(safe-area-inset-top,0px) + 76px)", html)
 
+
+class ScrollContainer(unittest.TestCase):
+    def test_page_is_its_own_scroll_container(self):
+        html = (Path(__file__).parent / "index.html").read_text()
+        self.assertIn("overflow-y:auto", html)
+        self.assertIn("-webkit-overflow-scrolling:touch", html)
+        self.assertIn("overscroll-behavior:contain", html)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
