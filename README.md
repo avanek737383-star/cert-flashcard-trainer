@@ -6,7 +6,7 @@ stdlib-only Python, data persisted on the NUC in `data.json`.
 
 - **Live (tailnet only):** https://nucwol3-ssd.taile72a68.ts.net:8486/
   (Tailscale Serve HTTPS 8486 → `127.0.0.1:8126`)
-- **Version:** see `VERSION` (1.1.0)
+- **Version:** see `VERSION` (1.1.1)
 
 ## Features
 - Decks: create / rename / delete; cards: add / edit / delete
@@ -50,3 +50,5 @@ python3 -m unittest test_trainer -v
   grids (study + weak topics side by side, deck cards auto-fill, card
   form + list side by side, flashcard scales with the window); phone
   keeps the bottom tab bar and single column. Decks/progress untouched.
+- v1.1.1 (Dec 27, 2026): study area fills the desktop window height
+  with an empty-state prompt before a session starts.
