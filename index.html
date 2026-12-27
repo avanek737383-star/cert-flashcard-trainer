@@ -5,8 +5,22 @@
 <title>Cert Flashcard Trainer</title>
 <link rel="icon" href="/icon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1220">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef3fa">
+<script>if(window.self!==window.top)document.documentElement.classList.add('embedded')</script>
 <style>
+/* Aero app-ification (Dec 27, 2026): no in-app name/tagline header
+   (the shell/window names the app), auto light/dark, desktop gets a
+   side nav + full-width grids, phone keeps the bottom tab bar and a
+   single column. Decks/progress data and study logic untouched. */
+:root{color-scheme:light dark;--bg:#0b1220;--card:#13203a;--border:#22365c;--border2:#2b4470;
+ --text:#e5eefc;--muted:#93a7c4;--input:#0f1a30;--nav:#0d1830;--ghost-text:#cfe0f7;
+ --flash:linear-gradient(160deg,#16305a,#101f3c);--flash-border:#2f4f86;--flash-a:#dbeafe;
+ --tag:#7dd3fc;--link:#7dd3fc;--msg:#fbbf24}
+@media (prefers-color-scheme:light){:root{--bg:#eef3fa;--card:#ffffff;--border:#c9d7ea;--border2:#b3c6de;
+ --text:#14243d;--muted:#5a6f8a;--input:#ffffff;--nav:#ffffff;--ghost-text:#24466e;
+ --flash:linear-gradient(160deg,#dbeafe,#eef6ff);--flash-border:#93b8e4;--flash-a:#1e3a5f;
+ --tag:#0369a1;--link:#0369a1;--msg:#b45309}}
 /* Own momentum scroll container: inside the Service Launcher's fixed
    viewer iframe on iOS, plain document scrolling can refuse touch
    scrolling; an explicit overflow region always can, and overscroll
@@ -14,43 +28,70 @@
 html,body{height:100%}
 body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b1220;color:#e5eefc}
-header{padding:calc(env(safe-area-inset-top,0px) + 76px) 16px 10px;max-width:760px;margin:0 auto} /* clears launcher Awake/✕ overlay when embedded */
-h1{font-size:1.35rem;margin:0}.sub{color:#93a7c4;font-size:.85rem;margin-top:2px}
-main{padding:8px 16px 90px;max-width:760px;margin:0 auto}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+main{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 90px;max-width:760px;margin:0 auto;width:100%}
+/* Embedded phone viewer: clear the launcher Awake/✕ overlay row. */
+@media (max-width:899px){html.embedded main{padding-top:calc(env(safe-area-inset-top,0px) + 76px)}}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.stat{background:#13203a;border:1px solid #22365c;border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:1.3rem}.stat span{font-size:.7rem;color:#93a7c4;text-transform:uppercase;letter-spacing:.05em}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.3rem}.stat span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 button{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:.95rem;cursor:pointer}
-button.ghost{background:#13203a;border:1px solid #2b4470;color:#cfe0f7}
+button.ghost{background:var(--card);border:1px solid var(--border2);color:var(--ghost-text)}
 button.danger{background:#7f1d1d}button:active{transform:scale(.98)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .study-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .study-actions button{padding:11px 8px;font-size:.92rem;white-space:nowrap}
 .study-actions #btnAll{grid-column:1/-1;justify-self:center}
-select,input,textarea{width:100%;background:#0f1a30;color:#e5eefc;border:1px solid #2b4470;border-radius:10px;padding:11px;font-size:1rem;margin:4px 0}
-label{font-size:.8rem;color:#93a7c4}
-.card{background:#13203a;border:1px solid #2b4470;border-radius:16px;padding:14px;margin:10px 0}
-.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;padding:24px;background:linear-gradient(160deg,#16305a,#101f3c);border:1px solid #2f4f86;border-radius:18px}
-.flash .tag{font-size:.72rem;color:#7dd3fc;text-transform:uppercase;letter-spacing:.08em}
+select,input,textarea{width:100%;background:var(--input);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:11px;font-size:1rem;margin:4px 0}
+label{font-size:.8rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:14px;margin:10px 0}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;padding:24px;background:var(--flash);border:1px solid var(--flash-border);border-radius:18px}
+.flash .tag{font-size:.72rem;color:var(--tag);text-transform:uppercase;letter-spacing:.08em}
 .flash .q{font-size:1.35rem;font-weight:600;margin:12px 0;line-height:1.35}
-.flash .a{font-size:1.1rem;line-height:1.5;color:#dbeafe}
-.hint{color:#93a7c4;font-size:.8rem}
+.flash .a{font-size:1.1rem;line-height:1.5;color:var(--flash-a)}
+.hint{color:var(--muted);font-size:.8rem}
 .grades{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .grades button{padding:15px 6px;font-weight:700}
 #gAgain{background:#b91c1c}#gGood{background:#15803d}#gEasy{background:#0369a1}
 .deck{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.small{font-size:.82rem;color:#93a7c4}
-.listitem{border-top:1px solid #22365c;padding:10px 0}
-a{color:#7dd3fc}
-#msg{min-height:1.2em;color:#fbbf24;font-size:.9rem}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0d1830;border-top:1px solid #22365c;display:flex}
-nav button{flex:1;background:none;color:#93a7c4;border-radius:0;padding:14px 4px;font-size:.85rem}
-nav button.on{color:#fff;font-weight:700}
+.small{font-size:.82rem;color:var(--muted)}
+.listitem{border-top:1px solid var(--border);padding:10px 0}
+a{color:var(--link)}
+#msg{min-height:1.2em;color:var(--msg);font-size:.9rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:14px 4px;font-size:.85rem}
+nav button.on{color:var(--text);font-weight:700}
+#ver{display:none}
 section{display:none}section.on{display:block}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;border-bottom:1px solid #22365c;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left}
+
+/* Desktop / maximized: side nav instead of the phone bottom tab bar,
+   content fills the window in grids (no narrow centered column). */
+@media (min-width:900px){
+ body{display:grid;grid-template-columns:216px minmax(0,1fr);height:100dvh;overflow:hidden}
+ nav{position:static;grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;
+  border-top:0;border-right:1px solid var(--border);padding:20px 14px calc(16px + env(safe-area-inset-bottom,0px));gap:6px}
+ nav button{flex:0 0 auto;text-align:left;padding:13px 16px;font-size:1rem;border-radius:12px}
+ nav button.on{background:var(--card);border:1px solid var(--border2)}
+ #ver{display:block;margin-top:auto;color:var(--muted);font-size:.78rem;padding:0 6px}
+ main{grid-column:2;grid-row:1;max-width:none;margin:0;overflow-y:auto;
+  padding:24px 28px 40px;scrollbar-width:thin}
+ .stats{gap:12px;margin:0 0 14px}
+ .stat{padding:16px}.stat b{font-size:1.7rem}
+ section.on{display:grid;gap:16px;align-items:start}
+ #tab-study.on{grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr)}
+ #tab-study .weak-card{margin:0}
+ .flash{min-height:clamp(320px,52dvh,560px)}
+ .flash .q{font-size:1.8rem}.flash .a{font-size:1.3rem}
+ #tab-decks.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #deckList{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+ #deckList .card{margin:0}
+ #tab-decks .card{margin:0}
+ #tab-cards.on{grid-template-columns:minmax(320px,.9fr) minmax(0,1.3fr)}
+ #cardList .listitem:first-child{border-top:0}
+}
 </style></head><body>
-<header><h1>🃏 Cert Flashcard Trainer</h1><div class="sub" id="ver">Network+ &amp; beyond — a few cards a day beats a cram session.</div></header>
+<!-- No in-app name header (Aero app-ification): shell names the app. -->
 <main>
 <div class="stats">
  <div class="stat"><b id="sDue">–</b><span>Due today</span></div>
@@ -61,6 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;
 <div id="msg" role="status"></div>
 
 <section id="tab-study" class="on">
+ <div class="study-main">
  <label>Deck</label><select id="studyDeck"></select>
  <div class="study-actions">
   <button id="btnDue">▶ Study due cards</button>
@@ -68,7 +110,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;
   <button class="ghost" id="btnAll">Study all (cram)</button>
  </div>
  <div id="session"></div>
- <div class="card"><b>Weak topics</b><div id="weak"></div></div>
+ </div>
+ <div class="card weak-card"><b>Weak topics</b><div id="weak"></div></div>
 </section>
 
 <section id="tab-decks">
@@ -89,6 +132,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;
 </section>
 
 <section id="tab-cards">
+ <div class="cards-main">
  <label>Deck</label><select id="cardDeck"></select>
  <div class="card"><b id="cardFormTitle">Add a card</b>
   <textarea id="cfFront" rows="2" placeholder="Front (question)"></textarea>
@@ -101,6 +145,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;
   <a id="expJson" href="#"><button class="ghost" type="button">⬇ Export JSON</button></a>
   <a id="expCsv" href="#"><button class="ghost" type="button">⬇ Export CSV</button></a>
  </div>
+ </div>
  <div id="cardList"></div>
 </section>
 </main>
@@ -108,6 +153,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px 4px;
  <button data-tab="study" class="on">🃏 Study</button>
  <button data-tab="decks">📚 Decks</button>
  <button data-tab="cards">✏️ Cards</button>
+ <div id="ver"></div>
 </nav>
 <script>
 let S={decks:[],cards:[],stats:{}}, queue=[], qi=0, flipped=false, editing=null;
@@ -119,7 +165,7 @@ async function load(){S=await api('/api/state');render()}
 function apply(d){S={...S,...d};render()}
 function deckOptions(sel,allLabel){const cur=sel.value;sel.innerHTML=(allLabel?`<option value="">${allLabel}</option>`:'')+S.decks.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function render(){
- $('ver').textContent=`v${S.version||''} · Network+ & beyond — a few cards a day beats a cram session.`;
+ $('ver').textContent=S.version?`v${S.version}`:'';
  const st=S.stats||{};
  $('sDue').textContent=st.due_today??'–';$('sStreak').textContent=st.streak_days??'–';
  $('sAcc').textContent=st.accuracy==null?'–':st.accuracy+'%';$('sToday').textContent=st.reviewed_today??'–';
@@ -181,7 +227,7 @@ window.deleteDeck=async id=>{const d=S.decks.find(x=>x.id===id);if(!confirm(`Del
  try{apply(await api('/api/decks/'+id,{method:'DELETE'}));msg('Deck deleted.')}catch(e){msg('⚠ '+e.message)}};
 window.editCard=id=>{const c=S.cards.find(x=>x.id===id);editing=id;
  $('cfFront').value=c.front;$('cfBack').value=c.back;$('cfTags').value=c.tags;
- $('cardFormTitle').textContent='Edit card';$('btnCancelEdit').style.display='';window.scrollTo(0,0)};
+ $('cardFormTitle').textContent='Edit card';$('btnCancelEdit').style.display='';window.scrollTo(0,0);document.querySelector('main').scrollTo(0,0)};
 window.deleteCard=async id=>{if(!confirm('Delete this card?'))return;
  try{apply(await api('/api/cards/'+id,{method:'DELETE'}))}catch(e){msg('⚠ '+e.message)}};
 $('btnDue').onclick=()=>startSession('due');

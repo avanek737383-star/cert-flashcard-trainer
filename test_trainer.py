@@ -54,6 +54,8 @@ class TrainerTests(unittest.TestCase):
     def test_stats_streak_accuracy_weak(self):
         data = server.seed_data()
         today = date(2026, 12, 15)
+        for c in data["cards"]:  # seed due = real today; pin to test date
+            c["due"] = today.isoformat()
         data["log"] = [
             {"date": "2026-12-13", "card_id": "x", "grade": "good"},
             {"date": "2026-12-14", "card_id": "x", "grade": "again"},
@@ -70,12 +72,32 @@ class TrainerTests(unittest.TestCase):
         for banned in ("wakelock", "requestfullscreen", "open full"):
             self.assertNotIn(banned, html)
 
-    def test_study_all_centered_and_header_clears_overlay(self):
+    def test_study_all_centered_and_embedded_clears_overlay(self):
         html = open(os.path.join(server.BASE_DIR, "index.html")).read()
         self.assertIn('class="study-actions"', html)
         self.assertIn(".study-actions{display:grid;grid-template-columns:1fr 1fr", html)
         self.assertIn(".study-actions #btnAll{grid-column:1/-1;justify-self:center}", html)
-        self.assertIn("calc(env(safe-area-inset-top,0px) + 76px)", html)
+        # v1.1.0: no name header; embedded phone main clears Awake/X
+        self.assertIn("html.embedded main{padding-top:calc(env(safe-area-inset-top,0px) + 76px)}", html)
+
+    def test_aero_appification_v110(self):
+        html = open(os.path.join(server.BASE_DIR, "index.html")).read()
+        # no in-app name/tagline header (shell names the app)
+        self.assertNotIn("<h1>", html)
+        self.assertNotIn("a few cards a day beats a cram session", html)
+        self.assertNotIn("<header>", html)
+        # auto light/dark
+        self.assertIn("color-scheme:light dark", html)
+        self.assertIn("@media (prefers-color-scheme:light)", html)
+        # desktop: side nav + full-width grids; phone bottom tab bar kept
+        self.assertIn("@media (min-width:900px)", html)
+        self.assertIn("grid-template-columns:216px minmax(0,1fr)", html)
+        self.assertIn("nav{position:fixed;bottom:0", html)
+        self.assertIn("#tab-study.on{grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr)}", html)
+        self.assertIn("repeat(auto-fill,minmax(330px,1fr))", html)
+        self.assertIn(".flash{min-height:clamp(320px,52dvh,560px)}", html)
+        # small version chip in the side nav, no tagline text
+        self.assertIn('<div id="ver"></div>', html)
 
 
 class ScrollContainer(unittest.TestCase):

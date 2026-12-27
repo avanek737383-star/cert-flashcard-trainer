@@ -6,7 +6,7 @@ stdlib-only Python, data persisted on the NUC in `data.json`.
 
 - **Live (tailnet only):** https://nucwol3-ssd.taile72a68.ts.net:8486/
   (Tailscale Serve HTTPS 8486 → `127.0.0.1:8126`)
-- **Version:** see `VERSION` (1.0.2)
+- **Version:** see `VERSION` (1.1.0)
 
 ## Features
 - Decks: create / rename / delete; cards: add / edit / delete
@@ -19,7 +19,8 @@ stdlib-only Python, data persisted on the NUC in `data.json`.
 - Seeded with one original Network+ fundamentals deck (24 cards:
   ports/protocols/OSI/addressing) — edit or delete freely
 - No wake lock / fullscreen of its own: the Service Launcher master
-  Awake toggle covers embedded use; header clears the launcher overlay
+  Awake toggle covers embedded use; embedded phone view clears the
+  launcher overlay
 
 ## Run / restart (NUC)
 ```sh
@@ -43,3 +44,9 @@ tailscale serve --bg --https=8486 http://127.0.0.1:8126
 python3 -m unittest test_trainer -v
 ```
 - v1.0.2 (Dec 15, 2026): page is its own momentum scroll container (`overflow-y:auto` + `-webkit-overflow-scrolling:touch` + `overscroll-behavior:contain`), so it scrolls inside the Service Launcher's fixed viewer frame on iOS (same fix as Subscription Tracker v1.0.1).
+- v1.1.0 (Dec 27, 2026): Aero app-ification — no in-app name/tagline
+  header (the shell names the app; small version chip in the side nav),
+  auto light/dark, desktop side nav (Study/Decks/Cards) with full-width
+  grids (study + weak topics side by side, deck cards auto-fill, card
+  form + list side by side, flashcard scales with the window); phone
+  keeps the bottom tab bar and single column. Decks/progress untouched.
